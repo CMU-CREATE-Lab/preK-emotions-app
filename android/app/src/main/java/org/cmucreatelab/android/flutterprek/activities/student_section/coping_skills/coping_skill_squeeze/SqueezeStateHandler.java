@@ -43,6 +43,7 @@ public class SqueezeStateHandler implements BleSqueeze.NotificationCallback, UAR
     private int lastSqueezeVal;
     private String balloonAnimateDirection = "left";
     private boolean changedBalloonAnimateDirection = false;
+    private volatile boolean batteryRequestPending = false;
 
     private void updateDebugWindow() {
         if (SHOW_DEBUG_WINDOW) {
@@ -84,6 +85,7 @@ public class SqueezeStateHandler implements BleSqueeze.NotificationCallback, UAR
     private void updateSqueeze(BleSqueeze bleSqueeze) {
         this.bleSqueeze = bleSqueeze;
         this.bleSqueeze.notificationCallback = this;
+        requestBatteryIfConnected();
     }
 
 
@@ -241,6 +243,15 @@ public class SqueezeStateHandler implements BleSqueeze.NotificationCallback, UAR
     }
 
 
+    @Override
+    public void onReceivedBattery(int messageVersion, int percentage) {
+        batteryRequestPending = false;
+        if (!activity.isPaused()) {
+            activity.showBatteryPercentage(percentage);
+        }
+    }
+
+
     public void initializeSqueezeAnimation() {
         final ImageView[] backgroundImages = new ImageView[numBackgroundImages];
         for(int i = 0; i < numBackgroundImages; i++) {
@@ -306,12 +317,15 @@ public class SqueezeStateHandler implements BleSqueeze.NotificationCallback, UAR
         squeezeWriteTimer.startTimer();
         updateConnectionErrorView(false);
         updateDebugWindow();
+        requestBatteryIfConnected();
     }
 
 
     @Override
     public void onDisconnected() {
         Log.d(Constants.LOG_TAG, "SqueezeStateHandler: onDisconnected");
+        batteryRequestPending = false;
+        activity.showBatteryUnavailable();
         updateConnectionErrorView(true);
         lookForSqueeze();
     }
@@ -345,6 +359,21 @@ public class SqueezeStateHandler implements BleSqueeze.NotificationCallback, UAR
     public void initializeState() {
         activity.displayTextTitle();
         changeState(State.STOPPED);
+    }
+
+
+    public void requestBatteryIfConnected() {
+        if (!activity.isPaused() && !batteryRequestPending
+                && bleSqueeze != null && bleSqueeze.isConnected()) {
+            batteryRequestPending = true;
+            bleSqueeze.requestBatteryStatus();
+        }
+    }
+
+
+    public void onActivityResumed() {
+        batteryRequestPending = false;
+        requestBatteryIfConnected();
     }
 
 

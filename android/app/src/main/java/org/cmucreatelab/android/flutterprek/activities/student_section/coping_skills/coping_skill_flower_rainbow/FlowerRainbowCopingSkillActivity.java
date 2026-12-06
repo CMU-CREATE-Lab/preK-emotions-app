@@ -9,6 +9,7 @@ import org.cmucreatelab.android.flutterprek.BackgroundTimer;
 import org.cmucreatelab.android.flutterprek.Constants;
 import org.cmucreatelab.android.flutterprek.R;
 import org.cmucreatelab.android.flutterprek.activities.student_section.coping_skills.AbstractCopingSkillActivity;
+import org.cmucreatelab.android.flutterprek.activities.student_section.coping_skills.coping_skill_flower.FlowerBatteryIndicator;
 import org.cmucreatelab.android.flutterprek.ble.flower.BleFlower;
 
 public class FlowerRainbowCopingSkillActivity extends AbstractCopingSkillActivity implements FlowerRainbowStateHandler.BleBreathListener {
@@ -154,6 +155,8 @@ public class FlowerRainbowCopingSkillActivity extends AbstractCopingSkillActivit
     protected void onResume() {
         activityIsPaused = false;
         super.onResume();
+        showBatteryUnavailable();
+        flowerStateHandler.onActivityResumed();
         if (overlayIsDisplayed) {
             timerToExitFromOverlay.startTimer();
         } else {
@@ -210,6 +213,32 @@ public class FlowerRainbowCopingSkillActivity extends AbstractCopingSkillActivit
 
     public boolean isPaused() {
         return activityIsPaused;
+    }
+
+
+    public void showBatteryPercentage(final int percentage) {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                FlowerBatteryIndicator indicator = findViewById(R.id.flowerBatteryIndicator);
+                indicator.setBatteryPercentage(percentage);
+                indicator.setContentDescription(
+                        getString(R.string.flower_battery_content_description, percentage));
+                indicator.setVisibility(View.VISIBLE);
+            }
+        });
+    }
+
+
+    public void showBatteryUnavailable() {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                FlowerBatteryIndicator indicator = findViewById(R.id.flowerBatteryIndicator);
+                indicator.setContentDescription(null);
+                indicator.setVisibility(View.INVISIBLE);
+            }
+        });
     }
 
 

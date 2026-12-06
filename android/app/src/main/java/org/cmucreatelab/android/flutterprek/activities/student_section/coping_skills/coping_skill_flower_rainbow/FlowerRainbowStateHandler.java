@@ -33,6 +33,7 @@ public class FlowerRainbowStateHandler implements BleFlower.NotificationCallback
     private boolean isPressingButton = false;
     private BleFlower bleFlower;
     private BleBreathListener bleBreathListener;
+    private volatile boolean batteryRequestPending = false;
 
 
     private void updateDebugWindow(String message) {
@@ -73,6 +74,7 @@ public class FlowerRainbowStateHandler implements BleFlower.NotificationCallback
     private void updateFlower(BleFlower bleFlower) {
         this.bleFlower = bleFlower;
         this.bleFlower.notificationCallback = this;
+        requestBatteryIfConnected();
     }
 
 
@@ -153,16 +155,28 @@ public class FlowerRainbowStateHandler implements BleFlower.NotificationCallback
 
 
     @Override
+    public void onReceivedBattery(int messageVersion, int percentage) {
+        batteryRequestPending = false;
+        if (!activity.isPaused()) {
+            activity.showBatteryPercentage(percentage);
+        }
+    }
+
+
+    @Override
     public void onConnected() {
         Log.d(Constants.LOG_TAG, "FlowerStateHandler: onConnected");
         flowerWriteTimer.startTimer();
         updateConnectionErrorView(false);
+        requestBatteryIfConnected();
     }
 
 
     @Override
     public void onDisconnected() {
         Log.d(Constants.LOG_TAG, "FlowerStateHandler: onDisconnected");
+        batteryRequestPending = false;
+        activity.showBatteryUnavailable();
         // override (because we know it disconnected)
         updateConnectionErrorView(true);
         lookForFlower();
@@ -201,6 +215,21 @@ public class FlowerRainbowStateHandler implements BleFlower.NotificationCallback
 
     public void initializeState() {
         changeState(State.BREATHING);
+    }
+
+
+    public void requestBatteryIfConnected() {
+        if (!activity.isPaused() && !batteryRequestPending
+                && bleFlower != null && bleFlower.isConnected()) {
+            batteryRequestPending = true;
+            bleFlower.requestBatteryStatus();
+        }
+    }
+
+
+    public void onActivityResumed() {
+        batteryRequestPending = false;
+        requestBatteryIfConnected();
     }
 
 

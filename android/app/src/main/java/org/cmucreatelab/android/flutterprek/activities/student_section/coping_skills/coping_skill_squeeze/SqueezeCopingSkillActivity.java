@@ -65,7 +65,9 @@ public class SqueezeCopingSkillActivity extends AbstractCopingSkillActivity {
     @Override
     protected void onResume() {
         activityIsPaused = false;
+        showBatteryUnavailable();
         squeezeStateHandler.initializeState();
+        squeezeStateHandler.onActivityResumed();
         squeezeStateHandler.lookForSqueeze();
         playAudio(getAudioFileForCopingSkillTitle());
         squeezeCopingSkillProcess.onResumeActivity();
@@ -128,6 +130,32 @@ public class SqueezeCopingSkillActivity extends AbstractCopingSkillActivity {
 
     public boolean isPaused() {
         return activityIsPaused;
+    }
+
+
+    public void showBatteryPercentage(final int percentage) {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                SheepBatteryIndicator indicator = findViewById(R.id.sheepBatteryIndicator);
+                indicator.setBatteryPercentage(percentage);
+                indicator.setContentDescription(
+                        getString(R.string.sheep_battery_content_description, percentage));
+                indicator.setVisibility(View.VISIBLE);
+            }
+        });
+    }
+
+
+    public void showBatteryUnavailable() {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                SheepBatteryIndicator indicator = findViewById(R.id.sheepBatteryIndicator);
+                indicator.setContentDescription(null);
+                indicator.setVisibility(View.INVISIBLE);
+            }
+        });
     }
 
 

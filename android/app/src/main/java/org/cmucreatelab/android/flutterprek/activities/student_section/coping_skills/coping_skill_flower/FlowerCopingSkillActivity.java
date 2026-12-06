@@ -73,8 +73,36 @@ public class FlowerCopingSkillActivity extends AbstractCopingSkillActivity {
     protected void onResume() {
         activityIsPaused = false;
         super.onResume();
+        showBatteryUnavailable();
         flowerStateHandler.initializeState();
+        flowerStateHandler.onActivityResumed();
         flowerStateHandler.lookForFlower();
+    }
+
+
+    public void showBatteryPercentage(final int percentage) {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                FlowerBatteryIndicator indicator = findViewById(R.id.flowerBatteryIndicator);
+                indicator.setBatteryPercentage(percentage);
+                indicator.setContentDescription(
+                        getString(R.string.flower_battery_content_description, percentage));
+                indicator.setVisibility(View.VISIBLE);
+            }
+        });
+    }
+
+
+    public void showBatteryUnavailable() {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                FlowerBatteryIndicator indicator = findViewById(R.id.flowerBatteryIndicator);
+                indicator.setContentDescription(null);
+                indicator.setVisibility(View.INVISIBLE);
+            }
+        });
     }
 
 

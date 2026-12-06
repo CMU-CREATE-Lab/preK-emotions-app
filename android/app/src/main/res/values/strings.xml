@@ -123,6 +123,8 @@
     <string name="highlights_design_drawer_navigate_back">Back to Previous</string>
     <string name="empty"></string>
     <string name="wand_battery_content_description">Wand battery, %1$d percent</string>
+    <string name="flower_battery_content_description">Flower battery, %1$d percent</string>
+    <string name="sheep_battery_content_description">Sheep battery, %1$d percent</string>
 </resources>
 
 

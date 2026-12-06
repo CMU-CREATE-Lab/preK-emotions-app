@@ -7,6 +7,7 @@ import android.widget.TextView;
 import org.cmucreatelab.android.flutterprek.BackgroundTimer;
 import org.cmucreatelab.android.flutterprek.R;
 import org.cmucreatelab.android.flutterprek.activities.student_section.coping_skills.AbstractCopingSkillActivity;
+import org.cmucreatelab.android.flutterprek.activities.student_section.coping_skills.coping_skill_squeeze.SheepBatteryIndicator;
 
 public class SqueezeCuddleCopingSkillActivity extends AbstractCopingSkillActivity {
 
@@ -138,6 +139,8 @@ public class SqueezeCuddleCopingSkillActivity extends AbstractCopingSkillActivit
     @Override
     protected void onResume() {
         activityIsPaused = false;
+        showBatteryUnavailable();
+        squeezeCuddleStateHandler.onActivityResumed();
         if (overlayIsDisplayed) {
             timerToExitFromOverlay.startTimer();
         } else {
@@ -150,6 +153,32 @@ public class SqueezeCuddleCopingSkillActivity extends AbstractCopingSkillActivit
     @Override
     public int getResourceIdForActivityLayout() {
         return R.layout.activity_squeeze_cuddle_coping_skill;
+    }
+
+
+    public void showBatteryPercentage(final int percentage) {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                SheepBatteryIndicator indicator = findViewById(R.id.sheepBatteryIndicator);
+                indicator.setBatteryPercentage(percentage);
+                indicator.setContentDescription(
+                        getString(R.string.sheep_battery_content_description, percentage));
+                indicator.setVisibility(View.VISIBLE);
+            }
+        });
+    }
+
+
+    public void showBatteryUnavailable() {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                SheepBatteryIndicator indicator = findViewById(R.id.sheepBatteryIndicator);
+                indicator.setContentDescription(null);
+                indicator.setVisibility(View.INVISIBLE);
+            }
+        });
     }
 
 }

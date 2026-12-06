@@ -20,9 +20,24 @@ public class BleFlower {
         uartConnection.addRxDataListener(new UARTConnection.RXDataListener() {
             @Override
             public void onRXData(byte[] newData) {
-                Log.d(Constants.LOG_TAG, "newData='" + new String(newData).trim() + "'");
+                String notification = new String(newData).trim();
+                Log.d(Constants.LOG_TAG, "newData='" + notification + "'");
                 if (notificationCallback != null) {
-                    String[] params = new String(newData).trim().split(",");
+                    String[] params = notification.split(",");
+                    if (params.length == 3 && "B".equals(params[0].trim())) {
+                        try {
+                            int messageVersion = Integer.parseInt(params[1].trim());
+                            int percentage = Integer.parseInt(params[2].trim());
+                            if (messageVersion == 1 && percentage >= 0 && percentage <= 100) {
+                                notificationCallback.onReceivedBattery(messageVersion, percentage);
+                            } else {
+                                Log.w(Constants.LOG_TAG, "unsupported flower battery response='" + notification + "'");
+                            }
+                        } catch (NumberFormatException e) {
+                            Log.e(Constants.LOG_TAG, "invalid flower battery response='" + notification + "'", e);
+                        }
+                        return;
+                    }
                     if (Constants.SUPPORT_LEGACY_FLOWER_PROTOCOL) {
 
                         if (params.length == 5) {
@@ -80,8 +95,15 @@ public class BleFlower {
     }
 
 
+    public void requestBatteryStatus() {
+        writeData("B?".getBytes());
+        writeData(new byte[] {0x0D});
+    }
+
+
     public interface NotificationCallback {
         void onReceivedData(@NonNull String arg1, @NonNull String arg2, @NonNull String arg3, @NonNull String arg4, @NonNull String arg5);
+        void onReceivedBattery(int messageVersion, int percentage);
     }
 
 }
