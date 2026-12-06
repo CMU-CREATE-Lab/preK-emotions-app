@@ -42,6 +42,7 @@ public class WandStateHandler implements BleWand.NotificationCallback, UARTConne
     private int window = 5;
 
     private String[] data;
+    private volatile boolean batteryRequestPending = false;
     private boolean log = false;
 
     private String slow_color = "0,255,0";
@@ -86,6 +87,7 @@ public class WandStateHandler implements BleWand.NotificationCallback, UARTConne
     private void updateWand(BleWand bleWand) {
         this.bleWand = bleWand;
         this.bleWand.notificationCallback = this;
+        requestBatteryIfConnected();
     }
 
 
@@ -176,6 +178,15 @@ public class WandStateHandler implements BleWand.NotificationCallback, UARTConne
     }
 
 
+    @Override
+    public void onReceivedBattery(int messageVersion, int percentage) {
+        batteryRequestPending = false;
+        if (!activity.isPaused()) {
+            activity.showBatteryPercentage(percentage);
+        }
+    }
+
+
     public void update() {
         long tempTime = System.currentTimeMillis();
 
@@ -235,12 +246,15 @@ public class WandStateHandler implements BleWand.NotificationCallback, UARTConne
         wandWriteTimer.startTimer();
         updateConnectionErrorView(false);
         updateDebugWindow();
+        requestBatteryIfConnected();
     }
 
 
     @Override
     public void onDisconnected() {
         Log.d(Constants.LOG_TAG, "WandStateHandler: onDisconnected");
+        batteryRequestPending = false;
+        activity.showBatteryUnavailable();
         updateConnectionErrorView(true);
         lookForWand();
     }
@@ -273,6 +287,20 @@ public class WandStateHandler implements BleWand.NotificationCallback, UARTConne
                 updateDebugWindow();
             }
         });
+    }
+
+
+    public void requestBatteryIfConnected() {
+        if (!activity.isPaused() && !batteryRequestPending && bleWand != null && bleWand.isConnected()) {
+            batteryRequestPending = true;
+            bleWand.requestBatteryStatus();
+        }
+    }
+
+
+    public void onActivityResumed() {
+        batteryRequestPending = false;
+        requestBatteryIfConnected();
     }
 
 

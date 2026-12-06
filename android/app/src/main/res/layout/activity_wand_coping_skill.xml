@@ -88,6 +88,17 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:srcCompat="@drawable/ic_connection_error" />
+
+    <org.cmucreatelab.android.flutterprek.activities.student_section.coping_skills.coping_skill_wand.WandBatteryIndicator
+        android:id="@+id/wandBatteryIndicator"
+        android:layout_width="52dp"
+        android:layout_height="28dp"
+        android:layout_marginTop="24dp"
+        android:layout_marginEnd="16dp"
+        android:visibility="invisible"
+        app:layout_constraintEnd_toStartOf="@id/wandConnectionError"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:visibility="visible" />
 </androidx.constraintlayout.widget.ConstraintLayout>
 
 

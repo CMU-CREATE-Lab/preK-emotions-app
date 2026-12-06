@@ -119,9 +119,11 @@ public class WandCopingSkillActivity extends AbstractCopingSkillActivity {
     protected void onResume() {
         super.onResume();
         activityIsPaused = false;
+        showBatteryUnavailable();
         wandStateHandler.initializeState();
         playAudio(getAudioFileForCopingSkillTitle());
         wandCopingSkillAudioHandler.playedTitle();
+        wandStateHandler.onActivityResumed();
         wandStateHandler.lookForWand();
         wandCopingSkillProcess.onResumeActivity();
     }
@@ -191,6 +193,32 @@ public class WandCopingSkillActivity extends AbstractCopingSkillActivity {
 
     public boolean isPaused() {
         return activityIsPaused;
+    }
+
+
+    public void showBatteryPercentage(final int percentage) {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                WandBatteryIndicator batteryIndicator = findViewById(R.id.wandBatteryIndicator);
+                batteryIndicator.setBatteryPercentage(percentage);
+                batteryIndicator.setContentDescription(
+                        getString(R.string.wand_battery_content_description, percentage));
+                batteryIndicator.setVisibility(View.VISIBLE);
+            }
+        });
+    }
+
+
+    public void showBatteryUnavailable() {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                WandBatteryIndicator batteryIndicator = findViewById(R.id.wandBatteryIndicator);
+                batteryIndicator.setContentDescription(null);
+                batteryIndicator.setVisibility(View.INVISIBLE);
+            }
+        });
     }
 
 
